@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#16111a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Cozy — Movie night, together</title>
+<style>
+:root{--bg:#16111a;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--txt:#fff1e6;--mut:#bfa99b;--acc:#ff9e8a;--acc2:#ff7f9c;--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding-top:var(--sa)}
+button{font:inherit;color:inherit;border:0;background:var(--card);border-radius:14px;padding:10px 14px;cursor:pointer}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@keyframes flashkf{0%{background:#fff}100%{background:var(--bg)}}body.flash{animation:flashkf .35s ease-out}
+button.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#2b1319;font-weight:700}
+button.danger{background:#ef4f5f;color:#fff}
+input,select,textarea{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;outline:0;width:100%}
+input:focus{border-color:rgba(255,158,138,.7)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+#dot{width:10px;height:10px;border-radius:50%;background:#8b7a70;position:relative;flex:none}
+#dot.live{background:var(--acc)}#dot.warn{background:#f3c969}
+#dot.live::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--acc);animation:p 2s ease-out infinite}
+@keyframes p{0%{transform:scale(.55);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+#who{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ping{font-size:12px;color:var(--mut)}
+main{flex:1;min-height:0;position:relative}
+section{position:absolute;inset:0;overflow:auto;padding:12px 14px 16px;display:none}
+section.on{display:block}
+nav{display:flex;border-top:1px solid var(--line);padding-bottom:var(--sb);background:rgba(22,17,26,.96)}
+nav button{flex:1;border-radius:0;background:none;padding:12px 0;color:var(--mut);font-size:13px;font-weight:600;position:relative}
+nav button.on{color:var(--txt)}
+nav button .b{position:absolute;top:4px;right:calc(50% - 46px);min-width:16px;height:16px;border-radius:99px;background:var(--acc2);color:#2b1319;font-size:10px;font-weight:700;display:none;place-items:center;padding:0 4px}
+#stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;display:none}
+#stage video,#stage iframe,#stage #ytp{position:absolute;inset:0;width:100%;height:100%}
+#cue{display:none;text-align:center;padding:22px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin:10px 0}
+#cue .big{font-size:34px;font-weight:800;margin:6px 0}#cue .sm{color:var(--mut)}
+#cue.play{background:rgba(80,200,140,.18);border-color:rgba(80,200,140,.5)}#cue.pause{background:rgba(239,79,95,.18);border-color:rgba(239,79,95,.5)}#cue.seek{background:rgba(243,201,105,.16);border-color:rgba(243,201,105,.5)}
+#clock{font-variant-numeric:tabular-nums;font-size:40px;font-weight:800;text-align:center;margin:6px 0}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.row>*{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:13px}
+#joinchip{display:none;margin:8px 0;padding:12px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#2b1319;font-weight:700;text-align:center}
+#log{display:flex;flex-direction:column;gap:6px;padding-bottom:70px}
+.m{padding:8px 13px;border-radius:16px 16px 16px 5px;max-width:85%;background:var(--card);word-break:break-word}
+.m.me{align-self:flex-end;border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#2b1319;font-weight:500}
+.m.sys{align-self:center;background:none;color:var(--mut);font-size:12px}
+.m .w{display:block;font-size:11px;font-weight:700;opacity:.85}
+#chatbar{position:sticky;bottom:0;display:flex;gap:6px;padding-top:8px;background:linear-gradient(transparent,var(--bg) 30%)}
+#reacts{display:flex;gap:4px;justify-content:space-between;margin:8px 0}#reacts button{font-size:22px;padding:6px 8px;flex:1}
+#callbox{position:relative;width:100%;aspect-ratio:3/4;max-height:60vh;background:#1a1319;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+#callbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#self{inset:auto 10px 10px auto!important;width:28%!important;height:auto!important;aspect-ratio:3/4;border-radius:12px;border:2px solid rgba(255,255,255,.55);transform:scaleX(-1)}
+#wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:20px}
+#toasts{position:fixed;left:0;right:0;top:calc(var(--sa) + 10px);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:50;pointer-events:none}
+.toast{pointer-events:auto;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:16px;background:rgba(30,23,34,.96);border:1px solid var(--line);max-width:92%;font-size:14px;animation:s .28s ease-out}
+@keyframes s{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.toast button{padding:5px 14px;border-radius:99px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#2b1319;font-weight:700;font-size:13px}
+.toast button.alt{background:var(--card);color:var(--txt)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+.fl{position:absolute;bottom:90px;font-size:38px;text-align:center;animation:u 2.6s ease-out forwards}.fl small{display:block;font-size:11px;color:#fff}
+@keyframes u{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:1}100%{transform:translateY(-360px);opacity:0}}
+.cd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(10,7,12,.82);font-size:150px;font-weight:800;color:#fff}
+.cd small{font-size:18px;font-weight:600;color:var(--mut);display:block;max-width:80vw;margin:0 auto}
+#sheet,#setup{position:fixed;inset:0;background:var(--bg);z-index:60;padding:calc(var(--sa) + 18px) 18px 18px;overflow:auto;display:none}
+#sheet.on,#setup.on{display:block}
+h1{font-size:26px;margin:20px 0 6px}h4{margin:18px 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.lbl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.lbl input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+@media(min-width:760px){body{max-width:760px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}section{padding:18px 22px}#callbox{max-height:68vh}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
+<body>
+<header><span id="dot"></span><span id="who">Waiting for your person…</span><span id="ping"></span><button id="gear" aria-label="Settings" title="Settings">⚙</button></header>
+<main>
+ <section id="watch" class="on">
+  <button id="joinchip"></button>
+  <form id="linkform" class="row"><input id="link" placeholder="Paste a YouTube, Netflix, Prime or video link" autocomplete="off" inputmode="url"><button class="pri" style="flex:none">Go</button></form>
+  <div id="stage"></div>
+  <div id="cue"><div class="sm" id="cuetop"></div><div class="big" id="cuebig"></div><div class="sm" id="cuesub"></div><div class="row"><a id="cueopen" style="display:none"></a></div></div>
+  <div id="clock"></div>
+  <div class="row"><button id="bBack">⏪ 10s</button><button id="bPlay" class="pri">▶ Play</button><button id="bFwd">10s ⏩</button></div>
+  <div class="row"><button id="bTogether">⏱ Play together</button><button id="bSync">🔄 Sync</button><button id="bAssist">🎯 Sync me</button></div>
+  <div class="mut" id="syncq" style="text-align:center"></div>
+  <div class="mut" id="modehelp" style="margin-top:10px"></div>
+ </section>
+ <section id="chat"><div id="log"></div><div id="reacts"></div><div id="chatbar"><input id="msg" placeholder="Say something sweet…" maxlength="300"><button id="send" class="pri">Send</button></div></section>
+ <section id="call">
+  <div id="callbox"><div id="wait">Join the call to see each other</div><video id="remote" autoplay playsinline></video><video id="self" autoplay playsinline muted></video></div>
+  <div class="row"><button id="bCall" class="pri">📹 Join call</button><button id="bMic" style="display:none">🎤</button><button id="bCam" style="display:none">📷</button></div>
+  <div class="mut">Use headphones so the movie does not echo into the call.</div>
+ </section>
+</main>
+<nav><button data-tab="watch" class="on">▶ Watch</button><button data-tab="chat">💬 Chat<span class="b" id="unread"></span></button><button data-tab="call">📹 Call</button></nav>
+<div id="toasts"></div><div id="fx"></div>
+<div id="sheet">
+ <h1>Settings</h1><h4>You</h4>
+ <div class="lbl"><span>Name</span><input id="sName" maxlength="16" style="width:60%"></div>
+ <div class="lbl"><span>Colour</span><input id="sColor" type="color" style="width:60px;padding:2px"></div>
+ <h4>Watching</h4>
+ <label class="lbl"><span>Start together (tiny delay, same frame)</span><input id="sStart" type="checkbox"></label>
+ <label class="lbl"><span>Gentle sounds</span><input id="sSound" type="checkbox"></label>
+ <h4>Room</h4>
+ <div class="mut">Secret phrase</div><input id="sRoom" autocomplete="off">
+ <div class="row"><button id="sSave" class="pri">Save &amp; reconnect</button><button id="sTake">Take session back</button></div>
+ <h4>Advanced</h4><div class="mut">Extra ICE/TURN servers (JSON, optional)</div><textarea id="sIce" rows="2" placeholder='[{"urls":"turn:example.com:3478","username":"u","credential":"p"}]'></textarea>
+ <div class="mut" style="margin-top:8px">Own connection server (JSON, optional)</div><textarea id="sPeer" rows="2" placeholder='{"host":"my-server.example.com","port":443,"path":"/","secure":true}'></textarea>
+ <div class="row"><button id="sDiag">📋 Copy diagnostics</button><button id="sClose">Close</button></div>
+ <div class="mut" id="sInfo"></div>
+</div>
+<div id="setup" class="on">
+ <h1>Cozy 🛋️</h1><div class="mut">A private space for two. Enter the secret phrase you both use (the same one as in the laptop extension).</div>
+ <div style="margin:18px 0"><input id="room0" placeholder="our-secret-phrase" autocomplete="off"></div>
+ <button id="roomGo" class="pri" style="width:100%">Join</button>
+</div>
+<script src="peerjs.min.js"></script><script src="link.js"></script><script src="app.js"></script>
+</body></html>
